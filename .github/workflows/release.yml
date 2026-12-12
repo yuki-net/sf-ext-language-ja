@@ -1,0 +1,54 @@
+name: Release
+
+# tag 駆動。tag（v1.0.0 など）は人の操作で作り、この workflow は検証・成果物の生成と
+# 既存 Release への asset 配置だけを行う。Release の署名は本体側で行うため、ここでは鍵を使わない。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '既に存在する tag (v1.0.0 など)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check tag matches manifest version
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          VERSION="$(python -c 'import json;print(json.load(open("extension.json"))["version"])')"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "tag ($TAG) が extension.json の version (v$VERSION) と一致しません" >&2
+            exit 1
+          fi
+          python tools/validate.py
+
+      - name: Build release archive
+        run: python tools/package.py dist
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

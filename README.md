@@ -1,23 +1,38 @@
 # sf-ext-language-ja
 
-Japanese (`ja-JP`) language pack for SnowFairy. Data only: no code, no build
-step.
+Japanese (`ja-JP`) language pack for SnowFairy. No Rust code and no build
+step: the package is a manifest, a translation table, and a validator.
 
 ## Shape
 
 - `extension.json` — package id `snowfairy.language.ja`, requiring the
   `snowfairy.extension` and `snowfairy.extension.contributions` contracts.
 - `contributions.json` — the translation the Client applies.
-- Release asset `snowfairy.language.ja.zip` — the extension directory itself,
-  with `extension.json` and every file listed in `files` at the archive root.
-  Unsigned; the host repository signs the copy it bundles.
+- Release asset `snowfairy.language.ja.zip` — `extension.json` and every file
+  listed in `files` at the archive root, plus `SHA256SUMS`. Unsigned; the host
+  repository (`yuki-net/snowfairy`) signs the copy it bundles.
 
-## Status
+## Development
 
-The manifest and contributions exist in the host repository under
-`external-extensions/language-ja/` and have not been moved here yet.
+```sh
+python tools/validate.py                 # manifest と翻訳データを検証
+python -m unittest discover -s tests -v  # 単体テスト（標準ライブラリのみ）
+python tools/package.py dist             # dist/snowfairy.language.ja.zip を作る
+```
 
-Until the Host stops carrying its own `ja-JP` bundle, an installed SnowFairy
-still shows Japanese without this pack. Losing that fallback is the point of the
-split: with the pack removed, `ja-JP` should disappear from the language list and
-the UI should fall back to English.
+CI (`.github/workflows/ci.yml`) runs the three steps above on every pull request.
+
+## Release
+
+1. Bump `version` in `extension.json` and `contributions.json` only if the
+   translation changes (the manifest version is the source of truth).
+2. Push a tag `vX.Y.Z` that matches `extension.json`'s version.
+3. `.github/workflows/release.yml` checks the tag, validates the pack, and
+   uploads `snowfairy.language.ja.zip` and `SHA256SUMS` to that Release.
+
+## Origin
+
+The data was moved from `yuki-net/snowfairy` at `external-extensions/language-ja/`
+(tracking issue `yuki-net/snowfairy#664`, epic `#663`). The host's own `ja-JP`
+UI strings still live in `assets/locales/ja-JP/` in the host repository; this
+pack is the copy that is shipped and listed as a language.
