@@ -1,34 +1,35 @@
 # sf-ext-language-ja
 
-Japanese (`ja-JP`) language pack for SnowFairy. No Rust code and no build
-step: the package is a manifest, a translation table, and a validator.
+Japanese (`ja-JP`) language pack for SnowFairy. This is a data-only repository:
+no code, no scripts, and no build step.
 
 ## Shape
 
-- `extension.json` — package id `snowfairy.language.ja`, requiring the
-  `snowfairy.extension` and `snowfairy.extension.contributions` contracts.
-- `contributions.json` — the translation the Client applies.
-- Release asset `snowfairy.language.ja.zip` — `extension.json` and every file
-  listed in `files` at the archive root, plus `SHA256SUMS`. Unsigned; the host
-  repository (`yuki-net/snowfairy`) signs the copy it bundles.
+- `extension.toml` — manifest: package id `snowfairy.language.ja`, its version,
+  the required `extension` and `localizations` contracts, and the `ja-JP`
+  localization entry.
+- `ja-JP.json` — the translation table, a flat JSON object of message key to
+  Japanese string.
 
-## Development
+## Package
 
-```sh
-python tools/validate.py                 # manifest と翻訳データを検証
-python -m unittest discover -s tests -v  # 単体テスト（標準ライブラリのみ）
-python tools/package.py dist             # dist/snowfairy.language.ja.zip を作る
-```
+Releases carry `snowfairy.language.ja.sfext`, a standard ZIP with
+`extension.toml` and `ja-JP.json` at its root, plus `SHA256SUMS`. It is
+unsigned; the host repository (`yuki-net/snowfairy`) signs the copy it bundles.
 
-CI (`.github/workflows/ci.yml`) runs the three steps above on every pull request.
+## CI
+
+Validation belongs to `yuki-net/sf-ext-sdk`. It does not support data-only
+extensions yet (`yuki-net/sf-ext-sdk#6`), so
+`.github/workflows/ci.yml` is a placeholder that validates nothing.
 
 ## Release
 
-1. Bump `version` in `extension.json` and `contributions.json` only if the
-   translation changes (the manifest version is the source of truth).
-2. Push a tag `vX.Y.Z` that matches `extension.json`'s version.
-3. `.github/workflows/release.yml` checks the tag, validates the pack, and
-   uploads `snowfairy.language.ja.zip` and `SHA256SUMS` to that Release.
+1. Bump `version` in `extension.toml`.
+2. Push a tag `vX.Y.Z` that matches that version.
+3. `.github/workflows/release.yml` checks the tag, zips the two files, and
+   uploads `snowfairy.language.ja.sfext` and `SHA256SUMS` to the existing
+   GitHub Release for that tag.
 
 ## Origin
 
