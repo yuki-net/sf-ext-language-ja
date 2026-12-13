@@ -19,9 +19,9 @@ unsigned; the host repository (`yuki-net/snowfairy`) signs the copy it bundles.
 
 ## CI
 
-Validation belongs to `yuki-net/sf-ext-sdk`. It does not support data-only
-extensions yet (`yuki-net/sf-ext-sdk#6`), so
-`.github/workflows/ci.yml` is a placeholder that validates nothing.
+Validation belongs to `yuki-net/sf-ext-sdk`. `.github/workflows/ci.yml` calls its
+`package-ci.yml` reusable workflow (pinned to `v0.2.0`), which checks
+`extension.toml` and the files it declares and builds the `.sfext`.
 
 ## Release
 
