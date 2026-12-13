@@ -9,28 +9,9 @@ permissions:
   contents: read
 
 # このリポジトリはデータ専用で、独自の検証は持たない。
-# 検証は sf-ext-sdk に任せる予定だが、データ専用拡張への対応は未実装
-# （yuki-net/sf-ext-sdk#6）。既存の extension-ci.yml は Rust 拡張向けなので呼ばない。
-# 対応後に、下の placeholder job を次のような呼び出しに置き換える
-# （workflow 名・コマンド名・版は #6 で決まるまで仮）。
-#
-#   jobs:
-#     validate:
-#       uses: yuki-net/sf-ext-sdk/.github/workflows/<data-extension-ci>.yml@<tag>
-#
-#   または CLI を step で実行する:
-#
-#       - run: <sdk-verify-command> .
-
+# extension.toml と翻訳データの検証、.sfext の生成は sf-ext-sdk の再利用 workflow が行う。
 jobs:
-  validate:
-    name: Validate language pack
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Placeholder
-        run: echo "sf-ext-sdk による検証は未接続です（このジョブは何も検証しません）"
+  package:
+    uses: yuki-net/sf-ext-sdk/.github/workflows/package-ci.yml@v0.2.0
+    with:
+      sdk-ref: v0.2.0
