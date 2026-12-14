@@ -12,6 +12,6 @@ permissions:
 # extension.toml と翻訳データの検証、.sfext の生成は sf-ext-sdk の再利用 workflow が行う。
 jobs:
   package:
-    uses: yuki-net/sf-ext-sdk/.github/workflows/package-ci.yml@v0.3.0
+    uses: yuki-net/sf-ext-sdk/.github/workflows/package-ci.yml@v0.3.1
     with:
-      sdk-ref: v0.3.0
+      sdk-ref: v0.3.1
