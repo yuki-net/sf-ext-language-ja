@@ -39,11 +39,25 @@ jobs:
             exit 1
           fi
 
+      # .sfext は本体が受理する package 形式で作る。source の extension.toml を
+      # そのまま zip すると schema が無く、Host が導入できない。
+      - name: Check out sf-ext-sdk
+        uses: actions/checkout@v4
+        with:
+          repository: yuki-net/sf-ext-sdk
+          ref: b286f421e57570fa0f8e7a5c2d0ce5188fa71464
+          path: .sf-ext-sdk
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
       - name: Build release archive
         run: |
+          mv .sf-ext-sdk "$RUNNER_TEMP/sf-ext-sdk"
+          cargo build --release --locked --manifest-path "$RUNNER_TEMP/sf-ext-sdk/package/Cargo.toml"
           mkdir -p dist
-          zip -X dist/snowfairy.language.ja.sfext extension.toml ja-JP.json
-          (cd dist && sha256sum snowfairy.language.ja.sfext > SHA256SUMS)
+          "$RUNNER_TEMP/sf-ext-sdk/package/target/release/sf-ext-package" pack . dist
+          (cd dist && sha256sum -- *.sfext > SHA256SUMS)
 
       - name: Upload to GitHub Release
         env:

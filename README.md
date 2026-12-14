@@ -5,31 +5,34 @@ no code, no scripts, and no build step.
 
 ## Shape
 
-- `extension.toml` — manifest: package id `snowfairy.language.ja`, its version,
-  the required `extension` and `localizations` contracts, and the `ja-JP`
-  localization entry.
+- `extension.toml` — author-written manifest: package id `snowfairy.language.ja`,
+  its version, the required `extension` and `extension.contributions` contracts,
+  and the `ja-JP` localization entry. It has no `schema`: the packager writes the
+  packaged manifest into the `.sfext`.
 - `ja-JP.json` — the translation table, a flat JSON object of message key to
   Japanese string.
 
 ## Package
 
-Releases carry `snowfairy.language.ja.sfext`, a standard ZIP with
-`extension.toml` and `ja-JP.json` at its root, plus `SHA256SUMS`. It is
-unsigned; the host repository (`yuki-net/snowfairy`) signs the copy it bundles.
+Releases carry `snowfairy.language.ja.sfext`, a standard ZIP with the packaged
+`extension.toml` (`schema = 3`, `[[files]]` with sha256) and `ja-JP.json` at its
+root, plus `SHA256SUMS`. It is unsigned; the host repository
+(`yuki-net/snowfairy`) signs the copy it bundles.
 
 ## CI
 
 Validation belongs to `yuki-net/sf-ext-sdk`. `.github/workflows/ci.yml` calls its
-`package-ci.yml` reusable workflow (pinned to `v0.2.0`), which checks
-`extension.toml` and the files it declares and builds the `.sfext`.
+`package-ci.yml` reusable workflow, which checks `extension.toml` and the files it
+collects and builds the `.sfext`. The workflow and `sdk-ref` are pinned to the
+same sf-ext-sdk commit.
 
 ## Release
 
 1. Bump `version` in `extension.toml`.
 2. Push a tag `vX.Y.Z` that matches that version.
-3. `.github/workflows/release.yml` checks the tag, zips the two files, and
-   uploads `snowfairy.language.ja.sfext` and `SHA256SUMS` to the existing
-   GitHub Release for that tag.
+3. `.github/workflows/release.yml` checks the tag, builds the `.sfext` with the
+   sf-ext-sdk packager, and uploads `snowfairy.language.ja.sfext` and
+   `SHA256SUMS` to the existing GitHub Release for that tag.
 
 ## Origin
 

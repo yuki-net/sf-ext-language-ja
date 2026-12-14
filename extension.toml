@@ -1,13 +1,12 @@
-schema = 1
 id = "snowfairy.language.ja"
 version = "1.0.0"
 name = "Japanese Language Pack"
 
 [requires]
 extension = "1.0.0"
-localizations = "1.0.0"
+"extension.contributions" = "1.0.0"
 
 [[localizations]]
 locale = "ja-JP"
-label = "日本語"
+name = "日本語"
 path = "ja-JP.json"
