@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: yuki-net/sf-ext-sdk
-          ref: v0.3.0
+          ref: v0.3.1
           path: .sf-ext-sdk
           persist-credentials: false
 
